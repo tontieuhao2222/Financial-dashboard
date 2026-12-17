@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân tích Chỉ số Tài chính — Thực phẩm & Đồ uống (2021–2025)</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: '#0F2B46',
+                        tealBrand: '#0D9488',
+                        blueBrand: '#3B82F6',
+                        amberBrand: '#D97706',
+                        slateBrand: '#64748B',
+                        canvas: '#F4F6F9',
+                        lineBorder: '#E2E8F0',
+                        good: '#16A34A',
+                        bad: '#DC2626',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <style>
+        /* Thiết lập font và tabular-nums cho toàn bộ số liệu tài chính */
+        body {
+            background-color: #F4F6F9;
+            color: #0F2B46;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .num {
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum";
+        }
+        .card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px 0 rgba(15, 43, 70, 0.04);
+        }
+        .card:hover {
+            box-shadow: 0 4px 12px -2px rgba(15, 43, 70, 0.06);
+        }
+        /* Thanh cuộn tinh tế cho bảng dữ liệu */
+        ::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F4F6F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        .tab-btn {
+            transition: all 0.2s ease;
+        }
+        .tab-active {
+            background-color: #0F2B46;
+            color: #FFFFFF;
+            box-shadow: 0 1px 3px rgba(15, 43, 70, 0.2);
+        }
+        .tab-inactive {
+            color: #475569;
+        }
+        .tab-inactive:hover {
+            background-color: #E2E8F0;
+            color: #0F2B46;
+        }
+        .pill-btn-active {
+            background-color: #0F2B46;
+            color: #FFFFFF;
+        }
+        .pill-btn-inactive {
+            background-color: #F1F5F9;
+            color: #475569;
+        }
+        .pill-btn-inactive:hover {
+            background-color: #E2E8F0;
+            color: #0F2B46;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ======================== HEADER (TOP BAR) ======================== -->
+    <header class="bg-white border-b border-lineBorder sticky top-0 z-30 shadow-sm">
+        <div class="max-w-[1520px] mx-auto px-4 lg:px-6 py-3 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+            
+            <!-- Left: Title & Subtitle -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-navy flex items-center justify-center flex-shrink-0 text-white font-bold text-sm tracking-tight">
+                    F&amp;B
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base lg:text-lg font-bold text-navy leading-tight truncate">
+                        Phân tích Chỉ số Tài chính — Thực phẩm &amp; Đồ uống
+                    </h1>
+                    <p class="text-xs text-slate-500 mt-0.5 truncate">
+                        Dữ liệu hợp nhất FireAnt &middot; Giai đoạn 2021–2025 &middot; VNM, SAB, MSN, QNS
+                    </p>
+                </div>
+            </div>
+
+            <!-- Center: Page Navigation Pills -->
+            <div class="flex items-center bg-slate-100 p-1 rounded-lg self-start xl:self-auto flex-shrink-0">
+                <button id="tab-page1" onclick="switchTab(1)" class="tab-btn tab-active px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap">
+                    1. Tổng quan &amp; Doanh nghiệp
+                </button>
+                <button id="tab-page2" onclick="switchTab(2)" class="tab-btn tab-inactive px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap">
+                    2. So sánh Ngành (Peers)
+                </button>
+            </div>
+
+            <!-- Right: Dynamic Slicers -->
+            <div id="slicer-page1" class="flex flex-wrap items-center gap-2.5">
+                <div class="flex items-center gap-1.5">
+                    <label for="select-ma" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Mã:</label>
+                    <select id="select-ma" onchange="onFilterChangePage1()" class="bg-slate-50 border border-slate-300 text-navy text-xs sm:text-sm font-semibold rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-navy/30 focus:border-navy cursor-pointer">
+                        <option value="TB_NGANH">TB Ngành (4 mã)</option>
+                        <option value="VNM" selected>VNM — Vinamilk</option>
+                        <option value="SAB">SAB — Sabeco</option>
+                        <option value="MSN">MSN — Masan</option>
+                        <option value="QNS">QNS — Đường Quảng Ngãi</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <label for="select-nam" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Năm KPI:</label>
+                    <select id="select-nam" onchange="onFilterChangePage1()" class="bg-slate-50 border border-slate-300 text-navy text-xs sm:text-sm font-semibold rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-navy/30 focus:border-navy cursor-pointer num">
+                        <option value="2025" selected>2025</option>
+                        <option value="2024">2024</option>
+                        <option value="2023">2023</option>
+                        <option value="2022">2022</option>
+                        <option value="2021">2021</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="slicer-page2" class="hidden flex flex-wrap items-center gap-2.5">
+                <div class="flex items-center gap-1.5">
+                    <label for="select-peer-year" class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Năm so sánh:</label>
+                    <select id="select-peer-year" onchange="renderPage2()" class="bg-slate-50 border border-slate-300 text-navy text-xs sm:text-sm font-semibold rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-navy/30 focus:border-navy cursor-pointer num">
+                        <option value="AVG">TB 2021–2025</option>
+                        <option value="2025" selected>2025</option>
+                        <option value="2024">2024</option>
+                        <option value="2023">2023</option>
+                        <option value="2022">2022</option>
+                        <option value="2021">2021</option>
+                    </select>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ======================== MAIN CONTENT ======================== -->
+    <main class="flex-1 max-w-[1520px] w-full mx-auto px-4 lg:px-6 py-4 space-y-4">
+
+        <!-- ==================== TRANG 1: TỔNG QUAN & DOANH NGHIỆP ==================== -->
+        <section id="view-page1" class="space-y-4">
+
+            <!-- Hàng 1: 5 KPI Cards -->
+            <div id="kpi-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                <!-- Render bằng JavaScript -->
+            </div>
+
+            <!-- Hàng 2: Lưới 12 cột (7 / 5) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                
+                <!-- Trái (7 cột): Sinh lời & Tăng trưởng doanh thu -->
+                <div class="lg:col-span-7 card p-4 flex flex-col">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+                        <div>
+                            <h2 id="title-profit-chart" class="text-sm font-bold text-navy">Sinh lời &amp; Tăng trưởng doanh thu</h2>
+                            <p id="subtitle-profit-chart" class="text-xs text-slate-500 mt-0.5">Biên LN gộp, Biên LN ròng (cột) và Tăng trưởng DT (đường, bỏ qua 2021)</p>
+                        </div>
+                        <div class="flex items-center bg-slate-100 p-0.5 rounded-md">
+                            <button id="btn-mode-ratio" onclick="setProfitChartMode('ratio')" class="pill-btn-active text-xs font-semibold px-2.5 py-1 rounded transition-colors">Tỷ số (%)</button>
+                            <button id="btn-mode-scale" onclick="setProfitChartMode('scale')" class="pill-btn-inactive text-xs font-semibold px-2.5 py-1 rounded transition-colors">Quy mô (tỷ đ)</button>
+                        </div>
+                    </div>
+                    <div class="relative flex-1 min-h-[260px] w-full">
+                        <canvas id="chart-profit"></canvas>
+                    </div>
+                </div>
+
+                <!-- Phải (5 cột): Phân tích DuPont -->
+                <div class="lg:col-span-5 card p-4 flex flex-col">
+                    <div class="flex items-start justify-between gap-2 mb-2.5">
+                        <div>
+                            <h2 class="text-sm font-bold text-navy">Phân tích DuPont <span id="dupont-year-label" class="text-tealBrand num">(2025)</span></h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Bóc tách động lực tạo ra ROE theo công thức 3 nhân tố</p>
+                        </div>
+                        <span id="dupont-check-badge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-green-50 text-good border border-green-200 whitespace-nowrap">
+                            &#10003; Kiểm tra DuPont: OK
+                        </span>
+                    </div>
+
+                    <!-- Công thức trực quan 4 ô -->
+                    <div id="dupont-formula-box" class="flex items-center justify-between gap-1 bg-slate-50 border border-slate-200 rounded-lg p-2.5 mb-3">
+                        <!-- Render bằng JavaScript -->
+                    </div>
+
+                    <!-- 3 Biểu đồ cột mini xếp cạnh nhau (trục riêng) -->
+                    <div class="grid grid-cols-3 gap-2.5 flex-1 min-h-[175px]">
+                        <div class="flex flex-col">
+                            <div class="text-[11px] font-semibold text-slate-600 text-center mb-1">Biên LN ròng (%)</div>
+                            <div class="relative flex-1 min-h-[145px]">
+                                <canvas id="chart-dupont-npm"></canvas>
+                            </div>
+                        </div>
+                        <div class="flex flex-col">
+                            <div class="text-[11px] font-semibold text-slate-600 text-center mb-1">Vòng quay TS (x)</div>
+                            <div class="relative flex-1 min-h-[145px]">
+                                <canvas id="chart-dupont-ato"></canvas>
+                            </div>
+                        </div>
+                        <div class="flex flex-col">
+                            <div class="text-[11px] font-semibold text-slate-600 text-center mb-1">Đòn bẩy TC (x)</div>
+                            <div class="relative flex-1 min-h-[145px]">
+                                <canvas id="chart-dupont-em"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hàng 3: Lưới 12 cột (6 / 6) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                
+                <!-- Trái (6 cột): Chất lượng lợi nhuận (CFO / LNST) -->
+                <div class="lg:col-span-6 card p-4 flex flex-col">
+                    <div class="flex flex-wrap items-start justify-between gap-2 mb-2">
+                        <div>
+                            <h2 class="text-sm font-bold text-navy">Chất lượng lợi nhuận (CFO / LNST)</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Đường chuẩn 1.0x: Lợi nhuận chuyển hóa tốt thành tiền mặt</p>
+                        </div>
+                        <div class="flex items-center gap-2.5 text-[11px] font-medium text-slate-600">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-good inline-block"></span>&ge; 1.0x</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amberBrand inline-block"></span>0 &ndash; 1.0x</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-bad inline-block"></span>&lt; 0x</span>
+                        </div>
+                    </div>
+                    <div class="relative flex-1 min-h-[240px] w-full">
+                        <canvas id="chart-cfo"></canvas>
+                    </div>
+                    <!-- Ghi chú đặc biệt khi chọn MSN -->
+                    <div id="msn-cfo-note" class="hidden mt-2.5 px-3 py-2 bg-amber-50 border border-amber-200 rounded-md text-xs text-amber-900 leading-relaxed">
+                        <strong>Lưu ý phân tích (MSN):</strong> 2022 CFO âm (-3.789 tỷ đ); 2024 đạt <strong>4.76x</strong> do CFO tăng vọt lên 9.525 tỷ đ trên nền LNST thấp (1.999 tỷ đ).
+                    </div>
+                </div>
+
+                <!-- Phải (6 cột): Đòn bẩy & Thanh khoản -->
+                <div class="lg:col-span-6 card p-4 flex flex-col">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div>
+                            <h2 class="text-sm font-bold text-navy">Đòn bẩy &amp; Thanh khoản</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Nợ / Vốn CSH &amp; Đòn bẩy TC (cột trái) &middot; Thanh toán hiện hành (đường phải, chuẩn 1.0x)</p>
+                        </div>
+                    </div>
+                    <div class="relative flex-1 min-h-[240px] w-full">
+                        <canvas id="chart-leverage"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hàng 4: Bảng Matrix tổng hợp chỉ số -->
+            <div class="card p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-sm font-bold text-navy">Bảng Ma trận Tổng hợp Chỉ số (<span id="matrix-entity-label">VNM</span> &middot; 2021–2025)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Tô màu cảnh báo tự động: CFO/LNST &lt; 1.0x, TT hiện hành &lt; 1.0x, Tăng trưởng DT &lt; 0%</p>
+                    </div>
+                    <div class="flex items-center bg-slate-100 p-0.5 rounded-md">
+                        <button id="btn-matrix-vertical" onclick="setMatrixLayout('vertical')" class="pill-btn-active text-xs font-semibold px-2.5 py-1 rounded transition-colors">Xoay dọc (Chuẩn BCTC)</button>
+                        <button id="btn-matrix-horizontal" onclick="setMatrixLayout('horizontal')" class="pill-btn-inactive text-xs font-semibold px-2.5 py-1 rounded transition-colors">Bảng ngang</button>
+                    </div>
+                </div>
+                <div id="matrix-table-wrapper" class="overflow-x-auto">
+                    <!-- Render bằng JavaScript -->
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== TRANG 2: SO SÁNH NGÀNH (PEERS) ==================== -->
+        <section id="view-page2" class="hidden space-y-4">
+
+            <!-- Hàng 1: 2 khối biểu đồ (6 / 6) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                
+                <!-- Trái (6 cột): DuPont Bubble / Scatter Chart -->
+                <div class="lg:col-span-6 card p-4 flex flex-col">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div>
+                            <h2 class="text-sm font-bold text-navy">Định vị Mô hình Kinh doanh (DuPont Bubble)</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Trục X: Vòng quay TS (x) &middot; Trục Y: Biên LN ròng (%) &middot; Cỡ bóng: ROE (%) &middot; <span id="bubble-year-label" class="font-semibold text-navy">2025</span></p>
+                        </div>
+                        <div class="flex items-center gap-2 text-[11px] font-semibold">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#0F2B46]"></span>VNM</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#0D9488]"></span>SAB</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#D97706]"></span>MSN</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#3B82F6]"></span>QNS</span>
+                        </div>
+                    </div>
+                    <div class="relative flex-1 min-h-[280px] w-full">
+                        <canvas id="chart-peer-bubble"></canvas>
+                    </div>
+                </div>
+
+                <!-- Phải (6 cột): Thanh ngang xếp hạng -->
+                <div class="lg:col-span-6 card p-4 flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div>
+                            <h2 class="text-sm font-bold text-navy">Xếp hạng Doanh nghiệp (<span id="rank-year-label">2025</span>)</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Sắp xếp giảm dần &middot; Đường nét đứt dọc là TB 4 mã</p>
+                        </div>
+                        <select id="select-rank-metric" onchange="renderPeerRankChart()" class="bg-slate-50 border border-slate-300 text-navy text-xs font-semibold rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-navy/30 cursor-pointer">
+                            <option value="roe" selected>ROE (%)</option>
+                            <option value="roa">ROA (%)</option>
+                            <option value="bienLng">Biên LN gộp (%)</option>
+                            <option value="bienLnr">Biên LN ròng (%)</option>
+                            <option value="tangTruongDt">Tăng trưởng DT (%)</option>
+                            <option value="thanhToanHH">Hệ số thanh toán HH (x)</option>
+                            <option value="noVcsh">Nợ / Vốn CSH (x)</option>
+                            <option value="cfoLnst">Dòng tiền HĐKD / LNST (x)</option>
+                        </select>
+                    </div>
+                    <div class="relative flex-1 min-h-[280px] w-full">
+                        <canvas id="chart-peer-rank"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hàng 2: Xu hướng đối chiếu 4 doanh nghiệp (Full Width) -->
+            <div class="card p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-sm font-bold text-navy">Xu hướng Đối chiếu 4 Doanh nghiệp (2021–2025)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">So sánh diễn biến cùng một chỉ số qua 5 năm giữa VNM, SAB, MSN và QNS</p>
+                    </div>
+                    <select id="select-trend-metric" onchange="renderPeerTrendChart()" class="bg-slate-50 border border-slate-300 text-navy text-xs font-semibold rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-navy/30 cursor-pointer">
+                        <option value="roe" selected>ROE (%)</option>
+                        <option value="roa">ROA (%)</option>
+                        <option value="bienLnr">Biên LN ròng (%)</option>
+                        <option value="bienLng">Biên LN gộp (%)</option>
+                        <option value="vongQuayTs">Vòng quay TS (x)</option>
+                        <option value="donBayTc">Đòn bẩy TC (x)</option>
+                        <option value="noVcsh">Nợ / Vốn CSH (x)</option>
+                        <option value="thanhToanHH">TT hiện hành (x)</option>
+                        <option value="tangTruongDt">Tăng trưởng DT (%)</option>
+                        <option value="cfoLnst">CFO / LNST (x)</option>
+                    </select>
+                </div>
+                <div class="relative min-h-[270px] w-full">
+                    <canvas id="chart-peer-trend"></canvas>
+                </div>
+            </div>
+
+            <!-- Hàng 3: Bảng Heatmap So sánh Ngành -->
+            <div class="card p-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                        <h2 class="text-sm font-bold text-navy">Bảng Heatmap So sánh Ngành (<span id="heatmap-year-label">2025</span>)</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Tô màu tương quan cao–thấp trong nhóm 4 mã &middot; Đảo ngược thang màu cho <em>Nợ / Vốn CSH</em> &amp; <em>Đòn bẩy TC</em> (nợ thấp = xanh, nợ cao = đỏ)</p>
+                    </div>
+                </div>
+                <div id="heatmap-table-wrapper" class="overflow-x-auto">
+                    <!-- Render bằng JavaScript -->
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- ======================== FOOTER ======================== -->
+    <footer class="bg-white border-t border-lineBorder mt-4">
+        <div class="max-w-[1520px] mx-auto px-4 lg:px-6 py-3 text-[11px] text-slate-500 leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <p>
+                <strong>Nguồn:</strong> FireAnt (BCTC hợp nhất, đơn vị tỷ đồng). Lưu ý: Tăng trưởng DT 2021 để trống do thiếu DT 2020; VCSH 2025 của SAB đã chuẩn hóa từ 23 thành 23.000 tỷ đồng; sai lệch làm tròn cân đối kế toán tối đa &plusmn;1 tỷ đồng; TB Ngành là trung bình số học 4 doanh nghiệp.
+            </p>
+            <span class="whitespace-nowrap font-medium text-slate-400">Corporate Finance &middot; F&amp;B 2021–2025</span>
+        </div>
+    </footer>
+
+    <!-- ======================== JAVASCRIPT LOGIC ======================== -->
+    <script>
+        // 1. DỮ LIỆU THỰC TẾ 100% (KHÔNG THAY ĐỔI SỐ LIỆU)
+        const chiSoData = [
+            {"ma": "VNM", "nam": 2021, "bienLng": 0.43136, "bienLnr": 0.172885, "roa": 0.206989, "roe": 0.303092, "thanhToanHH": 2.115655, "noVcsh": 0.487643, "tangTruongDt": null, "vongQuayTs": 1.19726, "donBayTc": 1.464293, "roeDupont": 0.303092, "kiemTraDupont": "OK", "cfoLnst": 0.895556},
+            {"ma": "VNM", "nam": 2022, "bienLng": 0.398576, "bienLnr": 0.142037, "roa": 0.167284, "roe": 0.248038, "thanhToanHH": 2.061667, "noVcsh": 0.477375, "tangTruongDt": -0.015808, "vongQuayTs": 1.177744, "donBayTc": 1.482736, "roeDupont": 0.248038, "kiemTraDupont": "OK", "cfoLnst": 1.036519},
+            {"ma": "VNM", "nam": 2023, "bienLng": 0.406583, "bienLnr": 0.146996, "roa": 0.175452, "roe": 0.261604, "thanhToanHH": 2.096738, "noVcsh": 0.503854, "tangTruongDt": 0.006888, "vongQuayTs": 1.193582, "donBayTc": 1.491031, "roeDupont": 0.261604, "kiemTraDupont": "OK", "cfoLnst": 0.888776},
+            {"ma": "VNM", "nam": 2024, "bienLng": 0.414192, "bienLnr": 0.152016, "roa": 0.174375, "roe": 0.26382, "thanhToanHH": 2.034345, "noVcsh": 0.521784, "tangTruongDt": 0.023423, "vongQuayTs": 1.147082, "donBayTc": 1.512949, "roeDupont": 0.26382, "kiemTraDupont": "OK", "cfoLnst": 1.031303},
+            {"ma": "VNM", "nam": 2025, "bienLng": 0.411793, "bienLnr": 0.147849, "roa": 0.173679, "roe": 0.266357, "thanhToanHH": 1.957937, "noVcsh": 0.546037, "tangTruongDt": 0.030154, "vongQuayTs": 1.174703, "donBayTc": 1.53362, "roeDupont": 0.266357, "kiemTraDupont": "OK", "cfoLnst": 0.921148},
+            {"ma": "SAB", "nam": 2021, "bienLng": 0.288504, "bienLnr": 0.139418, "roa": 0.127096, "roe": 0.167861, "thanhToanHH": 3.15197, "noVcsh": 0.349281, "tangTruongDt": null, "vongQuayTs": 0.911617, "donBayTc": 1.320749, "roeDupont": 0.167861, "kiemTraDupont": "OK", "cfoLnst": 0.956758},
+            {"ma": "SAB", "nam": 2022, "bienLng": 0.307928, "bienLnr": 0.149347, "roa": 0.160857, "roe": 0.221422, "thanhToanHH": 2.915129, "noVcsh": 0.401529, "tangTruongDt": 0.326268, "vongQuayTs": 1.077072, "donBayTc": 1.37651, "roeDupont": 0.221422, "kiemTraDupont": "OK", "cfoLnst": 0.838247},
+            {"ma": "SAB", "nam": 2023, "bienLng": 0.298447, "bienLnr": 0.135189, "roa": 0.120195, "roe": 0.16447, "thanhToanHH": 3.228328, "noVcsh": 0.336315, "tangTruongDt": -0.129163, "vongQuayTs": 0.889087, "donBayTc": 1.36836, "roeDupont": 0.16447, "kiemTraDupont": "OK", "cfoLnst": 0.471102},
+            {"ma": "SAB", "nam": 2024, "bienLng": 0.292357, "bienLnr": 0.135856, "roa": 0.128304, "roe": 0.173471, "thanhToanHH": 2.895576, "noVcsh": 0.368376, "tangTruongDt": 0.046322, "vongQuayTs": 0.944412, "donBayTc": 1.352029, "roeDupont": 0.173471, "kiemTraDupont": "OK", "cfoLnst": 1.007621},
+            {"ma": "SAB", "nam": 2025, "bienLng": 0.359278, "bienLnr": 0.17089, "roa": 0.133988, "roe": 0.186521, "thanhToanHH": 2.493356, "noVcsh": 0.417304, "tangTruongDt": -0.187751, "vongQuayTs": 0.784057, "donBayTc": 1.392078, "roeDupont": 0.186521, "kiemTraDupont": "OK", "cfoLnst": 0.881329},
+            {"ma": "MSN", "nam": 2021, "bienLng": 0.249749, "bienLnr": 0.096616, "roa": 0.070818, "roe": 0.254219, "thanhToanHH": 1.262881, "noVcsh": 1.97834, "tangTruongDt": null, "vongQuayTs": 0.732986, "donBayTc": 3.58974, "roeDupont": 0.254219, "kiemTraDupont": "OK", "cfoLnst": 0.133598},
+            {"ma": "MSN", "nam": 2022, "bienLng": 0.27609, "bienLnr": 0.046818, "roa": 0.026676, "roe": 0.090334, "thanhToanHH": 0.729857, "noVcsh": 2.857931, "tangTruongDt": -0.14036, "vongQuayTs": 0.569774, "donBayTc": 3.38638, "roeDupont": 0.090334, "kiemTraDupont": "OK", "cfoLnst": -1.062237},
+            {"ma": "MSN", "nam": 2023, "bienLng": 0.282689, "bienLnr": 0.005354, "roa": 0.002902, "roe": 0.011192, "thanhToanHH": 0.867917, "noVcsh": 2.85446, "tangTruongDt": 0.027077, "vongQuayTs": 0.54205, "donBayTc": 3.856158, "roeDupont": 0.011192, "kiemTraDupont": "OK", "cfoLnst": 1.193317},
+            {"ma": "MSN", "nam": 2024, "bienLng": 0.296425, "bienLnr": 0.024033, "roa": 0.013554, "roe": 0.050615, "thanhToanHH": 0.91242, "noVcsh": 2.621516, "tangTruongDt": 0.06295, "vongQuayTs": 0.56398, "donBayTc": 3.734292, "roeDupont": 0.050615, "kiemTraDupont": "OK", "cfoLnst": 4.764882},
+            {"ma": "MSN", "nam": 2025, "bienLng": 0.313412, "bienLnr": 0.05033, "roa": 0.029709, "roe": 0.095723, "thanhToanHH": 0.900067, "noVcsh": 1.860844, "tangTruongDt": -0.018719, "vongQuayTs": 0.590285, "donBayTc": 3.222006, "roeDupont": 0.095723, "kiemTraDupont": "OK", "cfoLnst": 0.333496},
+            {"ma": "QNS", "nam": 2021, "bienLng": 0.308384, "bienLnr": 0.170961, "roa": 0.13182, "roe": 0.183066, "thanhToanHH": 1.964207, "noVcsh": 0.391966, "tangTruongDt": null, "vongQuayTs": 0.77105, "donBayTc": 1.388759, "roeDupont": 0.183066, "kiemTraDupont": "OK", "cfoLnst": 1.177033},
+            {"ma": "QNS", "nam": 2022, "bienLng": 0.29788, "bienLnr": 0.155906, "roa": 0.127793, "roe": 0.176786, "thanhToanHH": 2.214545, "noVcsh": 0.375352, "tangTruongDt": 0.125426, "vongQuayTs": 0.81968, "donBayTc": 1.383379, "roeDupont": 0.176786, "kiemTraDupont": "OK", "cfoLnst": 1.076146},
+            {"ma": "QNS", "nam": 2023, "bienLng": 0.334398, "bienLnr": 0.217843, "roa": 0.195618, "roe": 0.272093, "thanhToanHH": 2.466626, "noVcsh": 0.404615, "tangTruongDt": 0.213931, "vongQuayTs": 0.897979, "donBayTc": 1.390939, "roeDupont": 0.272093, "kiemTraDupont": "OK", "cfoLnst": 1.103069},
+            {"ma": "QNS", "nam": 2024, "bienLng": 0.340135, "bienLnr": 0.232061, "roa": 0.183829, "roe": 0.255825, "thanhToanHH": 2.760132, "noVcsh": 0.380624, "tangTruongDt": 0.022153, "vongQuayTs": 0.792158, "donBayTc": 1.391648, "roeDupont": 0.255825, "kiemTraDupont": "OK", "cfoLnst": 0.85528},
+            {"ma": "QNS", "nam": 2025, "bienLng": 0.333333, "bienLnr": 0.181182, "roa": 0.136089, "roe": 0.185587, "thanhToanHH": 3.07026, "noVcsh": 0.347924, "tangTruongDt": 0.032412, "vongQuayTs": 0.751119, "donBayTc": 1.363716, "roeDupont": 0.185587, "kiemTraDupont": "OK", "cfoLnst": 1.099165}
+        ];
+
+        const rawData = {
+            VNM: {
+                2021: { dt: 60919, lng: 26278, lnst: 10532, cfo: 9432 },
+                2022: { dt: 59956, lng: 23897, lnst: 8516, cfo: 8827 },
+                2023: { dt: 60369, lng: 24545, lnst: 8874, cfo: 7887 },
+                2024: { dt: 61783, lng: 25590, lnst: 9392, cfo: 9686 },
+                2025: { dt: 63646, lng: 26209, lnst: 9410, cfo: 8668 },
+            },
+            SAB: {
+                2021: { dt: 26374, lng: 7609, lnst: 3677, cfo: 3518 },
+                2022: { dt: 34979, lng: 10771, lnst: 5224, cfo: 4379 },
+                2023: { dt: 30461, lng: 9091, lnst: 4118, cfo: 1940 },
+                2024: { dt: 31872, lng: 9318, lnst: 4330, cfo: 4363 },
+                2025: { dt: 25888, lng: 9301, lnst: 4424, cfo: 3899 },
+            },
+            MSN: {
+                2021: { dt: 88629, lng: 22135, lnst: 8563, cfo: 1144 },
+                2022: { dt: 76189, lng: 21035, lnst: 3567, cfo: -3789 },
+                2023: { dt: 78252, lng: 22121, lnst: 419, cfo: 500 },
+                2024: { dt: 83178, lng: 24656, lnst: 1999, cfo: 9525 },
+                2025: { dt: 81621, lng: 25581, lnst: 4108, cfo: 1370 },
+            },
+            QNS: {
+                2021: { dt: 7335, lng: 2262, lnst: 1254, cfo: 1476 },
+                2022: { dt: 8255, lng: 2459, lnst: 1287, cfo: 1385 },
+                2023: { dt: 10021, lng: 3351, lnst: 2183, cfo: 2408 },
+                2024: { dt: 10243, lng: 3484, lnst: 2377, cfo: 2033 },
+                2025: { dt: 10575, lng: 3525, lnst: 1916, cfo: 2106 },
+            }
+        };
+
+        const TICKERS = ['VNM', 'SAB', 'MSN', 'QNS'];
+        const YEARS = [2021, 2022, 2023, 2024, 2025];
+
+        const COLORS = {
+            navy: '#0F2B46',
+            teal: '#0D9488',
+            blue: '#3B82F6',
+            amber: '#D97706',
+            slate: '#64748B',
+            good: '#16A34A',
+            bad: '#DC2626',
+            grid: '#E2E8F0',
+            tickers: {
+                VNM: '#0F2B46',
+                SAB: '#0D9488',
+                MSN: '#D97706',
+                QNS: '#3B82F6'
+            }
+        };
+
+        const METRIC_META = {
+            bienLng: { label: 'Biên LN gộp', type: 'pct', invert: false },
+            bienLnr: { label: 'Biên LN ròng', type: 'pct', invert: false },
+            roa: { label: 'ROA', type: 'pct', invert: false },
+            roe: { label: 'ROE', type: 'pct', invert: false },
+            tangTruongDt: { label: 'Tăng trưởng DT', type: 'pct', invert: false },
+            vongQuayTs: { label: 'Vòng quay tài sản', type: 'x', invert: false },
+            donBayTc: { label: 'Đòn bẩy tài chính', type: 'x', invert: true },
+            noVcsh: { label: 'Nợ / Vốn CSH', type: 'x', invert: true },
+            thanhToanHH: { label: 'TT hiện hành', type: 'x', invert: false },
+            cfoLnst: { label: 'CFO / LNST', type: 'x', invert: false },
+            roeDupont: { label: 'ROE theo DuPont', type: 'pct', invert: false }
+        };
+
+        // Trạng thái ứng dụng
+        let currentTab = 1;
+        let profitChartMode = 'ratio'; // 'ratio' | 'scale'
+        let matrixLayout = 'vertical'; // 'vertical' | 'horizontal'
+        const charts = {}; // Lưu instance Chart.js để destroy trước khi vẽ lại
+
+        // Thiết lập mặc định cho Chart.js
+        Chart.defaults.font.family = "'Inter', sans-serif";
+        Chart.defaults.color = '#475569';
+        Chart.defaults.plugins.tooltip.backgroundColor = '#0F2B46';
+        Chart.defaults.plugins.tooltip.titleFont = { size: 12, weight: '600' };
+        Chart.defaults.plugins.tooltip.bodyFont = { size: 11.5 };
+        Chart.defaults.plugins.tooltip.padding = 10;
+        Chart.defaults.plugins.tooltip.cornerRadius = 6;
+
+        // Hàm hỗ trợ định dạng
+        const fmtPct = (v, digits = 2) => (v === null || v === undefined || isNaN(v)) ? 'N/A' : (v * 100).toFixed(digits) + '%';
+        const fmtX = (v, digits = 2) => (v === null || v === undefined || isNaN(v)) ? 'N/A' : v.toFixed(digits) + 'x';
+        const fmtBn = (v) => (v === null || v === undefined || isNaN(v)) ? 'N/A' : v.toLocaleString('vi-VN') + ' tỷ';
+        const fmtMetric = (key, v) => {
+            if (v === null || v === undefined || isNaN(v)) return 'N/A';
+            return METRIC_META[key]?.type === 'pct' ? fmtPct(v) : fmtX(v);
+        };
+
+        // Hủy chart an toàn
+        function destroyChart(id) {
+            if (charts[id]) {
+                charts[id].destroy();
+                delete charts[id];
+            }
+        }
+
+        // Lấy dữ liệu chuỗi 5 năm theo Mã (hoặc TB Ngành)
+        function getSeries(ma) {
+            if (ma === 'TB_NGANH') {
+                return YEARS.map(y => getIndustryAvg(y));
+            }
+            return YEARS.map(y => chiSoData.find(d => d.ma === ma && d.nam === y));
+        }
+
+        // Tính trung bình số học 4 mã cho một năm
+        function getIndustryAvg(nam) {
+            const rows = chiSoData.filter(d => d.nam === nam);
+            const avg = key => {
+                const valid = rows.map(r => r[key]).filter(v => v !== null && v !== undefined);
+                if (!valid.length) return null;
+                return valid.reduce((a, b) => a + b, 0) / valid.length;
+            };
+            const npm = avg('bienLnr');
+            const ato = avg('vongQuayTs');
+            const em = avg('donBayTc');
+            return {
+                ma: 'TB_NGANH',
+                nam,
+                bienLng: avg('bienLng'),
+                bienLnr: npm,
+                roa: avg('roa'),
+                roe: avg('roe'),
+                thanhToanHH: avg('thanhToanHH'),
+                noVcsh: avg('noVcsh'),
+                tangTruongDt: avg('tangTruongDt'),
+                vongQuayTs: ato,
+                donBayTc: em,
+                roeDupont: npm * ato * em, // Trung bình ngành là số học nên có thể lệch nhẹ tích TB
+                kiemTraDupont: 'TB',
+                cfoLnst: avg('cfoLnst')
+            };
+        }
+
+        // Tính tổng quy mô ngành theo năm (tỷ đ)
+        function getRawSeries(ma) {
+            return YEARS.map(y => {
+                if (ma === 'TB_NGANH') {
+                    return TICKERS.reduce((acc, t) => {
+                        acc.dt += rawData[t][y].dt;
+                        acc.lng += rawData[t][y].lng;
+                        acc.lnst += rawData[t][y].lnst;
+                        acc.cfo += rawData[t][y].cfo;
+                        return acc;
+                    }, { dt: 0, lng: 0, lnst: 0, cfo: 0 });
+                }
+                return rawData[ma][y];
+            });
+        }
+
+        // Lấy dữ liệu so sánh Peers theo năm hoặc TB 2021-2025
+        function getPeerRows(yearMode) {
+            if (yearMode === 'AVG') {
+                return TICKERS.map(ma => {
+                    const rows = chiSoData.filter(d => d.ma === ma);
+                    const avg = key => {
+                        const valid = rows.map(r => r[key]).filter(v => v !== null && v !== undefined);
+                        if (!valid.length) return null;
+                        return valid.reduce((a, b) => a + b, 0) / valid.length;
+                    };
+                    return {
+                        ma,
+                        bienLng: avg('bienLng'),
+                        bienLnr: avg('bienLnr'),
+                        roa: avg('roa'),
+                        roe: avg('roe'),
+                        thanhToanHH: avg('thanhToanHH'),
+                        noVcsh: avg('noVcsh'),
+                        tangTruongDt: avg('tangTruongDt'),
+                        vongQuayTs: avg('vongQuayTs'),
+                        donBayTc: avg('donBayTc'),
+                        roeDupont: avg('roeDupont'),
+                        cfoLnst: avg('cfoLnst')
+                    };
+                });
+            }
+            const y = parseInt(yearMode, 10);
+            return TICKERS.map(ma => chiSoData.find(d => d.ma === ma && d.nam === y));
+        }
+
+        // ======================== CUSTOM CHART.JS PLUGINS ========================
+        // 1. Đường ngang nét đứt tham chiếu 1.0x
+        const refLineHorizontalPlugin = {
+            id: 'refLineHorizontal',
+            afterDatasetsDraw(chart, args, opts) {
+                if (!opts || opts.value === undefined) return;
+                const yScale = chart.scales[opts.scaleId || 'y'];
+                if (!yScale) return;
+                const y = yScale.getPixelForValue(opts.value);
+                if (y < chart.chartArea.top || y > chart.chartArea.bottom) return;
+
+                const ctx = chart.ctx;
+                ctx.save();
+                ctx.beginPath();
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = opts.color || '#64748B';
+                ctx.moveTo(chart.chartArea.left, y);
+                ctx.lineTo(chart.chartArea.right, y);
+                ctx.stroke();
+
+                if (opts.label) {
+                    ctx.fillStyle = opts.color || '#475569';
+                    ctx.font = '600 10px Inter, sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(opts.label, chart.chartArea.right - 4, y - 5);
+                }
+                ctx.restore();
+            }
+        };
+
+        // 2. Đường dọc nét đứt TB 4 mã cho biểu đồ thanh ngang
+        const refLineVerticalPlugin = {
+            id: 'refLineVertical',
+            afterDatasetsDraw(chart, args, opts) {
+                if (!opts || opts.value === undefined || opts.value === null) return;
+                const xScale = chart.scales.x;
+                if (!xScale) return;
+                const x = xScale.getPixelForValue(opts.value);
+                if (x < chart.chartArea.left || x > chart.chartArea.right) return;
+
+                const ctx = chart.ctx;
+                ctx.save();
+                ctx.beginPath();
+                ctx.setLineDash([5, 4]);
+                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = opts.color || '#0F2B46';
+                ctx.moveTo(x, chart.chartArea.top);
+                ctx.lineTo(x, chart.chartArea.bottom);
+                ctx.stroke();
+
+                if (opts.label) {
+                    ctx.fillStyle = '#0F2B46';
+                    ctx.font = '600 10.5px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(opts.label, x, chart.chartArea.top - 6);
+                }
+                ctx.restore();
+            }
+        };
+
+        // 3. Nhãn mã cổ phiếu vẽ trực tiếp cạnh bong bóng (Bubble chart)
+        const bubbleLabelPlugin = {
+            id: 'bubbleLabel',
+            afterDatasetsDraw(chart) {
+                const ctx = chart.ctx;
+                ctx.save();
+                ctx.font = '700 11.5px Inter, sans-serif';
+                ctx.textBaseline = 'middle';
+                chart.data.datasets.forEach((ds, i) => {
+                    const meta = chart.getDatasetMeta(i);
+                    if (!meta.hidden && meta.data.length) {
+                        const pt = meta.data[0];
+                        const r = pt.options.radius || 10;
+                        ctx.fillStyle = '#0F2B46';
+                        ctx.textAlign = 'left';
+                        const offsetX = pt.x + r + 6;
+                        if (offsetX + 35 > chart.chartArea.right) {
+                            ctx.textAlign = 'right';
+                            ctx.fillText(ds.label, pt.x - r - 6, pt.y);
+                        } else {
+                            ctx.fillText(ds.label, offsetX, pt.y);
+                        }
+                    }
+                });
+                ctx.restore();
+            }
+        };
+
+        // ======================== ĐIỀU HƯỚNG TAB ========================
+        function switchTab(tabNum) {
+            currentTab = tabNum;
+            const p1 = document.getElementById('view-page1');
+            const p2 = document.getElementById('view-page2');
+            const s1 = document.getElementById('slicer-page1');
+            const s2 = document.getElementById('slicer-page2');
+            const t1 = document.getElementById('tab-page1');
+            const t2 = document.getElementById('tab-page2');
+
+            if (tabNum === 1) {
+                p1.classList.remove('hidden');
+                p2.classList.add('hidden');
+                s1.classList.remove('hidden');
+                s2.classList.add('hidden');
+                t1.className = 'tab-btn tab-active px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap';
+                t2.className = 'tab-btn tab-inactive px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap';
+                renderPage1();
+            } else {
+                p1.classList.add('hidden');
+                p2.classList.remove('hidden');
+                s1.classList.add('hidden');
+                s2.classList.remove('hidden');
+                t2.className = 'tab-btn tab-active px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap';
+                t1.className = 'tab-btn tab-inactive px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-semibold whitespace-nowrap';
+                renderPage2();
+            }
+        }
+
+        function onFilterChangePage1() {
+            renderPage1();
+        }
+
+        function setProfitChartMode(mode) {
+            profitChartMode = mode;
+            const btnR = document.getElementById('btn-mode-ratio');
+            const btnS = document.getElementById('btn-mode-scale');
+            btnR.className = mode === 'ratio' ? 'pill-btn-active text-xs font-semibold px-2.5 py-1 rounded transition-colors' : 'pill-btn-inactive text-xs font-semibold px-2.5 py-1 rounded transition-colors';
+            btnS.className = mode === 'scale' ? 'pill-btn-active text-xs font-semibold px-2.5 py-1 rounded transition-colors' : 'pill-btn-inactive text-xs font-semibold px-2.5 py-1 rounded transition-colors';
+            renderProfitChart(document.getElementById('select-ma').value);
+        }
+
+        function setMatrixLayout(layout) {
+            matrixLayout = layout;
+            const btnV = document.getElementById('btn-matrix-vertical');
+            const btnH = document.getElementById('btn-matrix-horizontal');
+            btnV.className = layout === 'vertical' ? 'pill-btn-active text-xs font-semibold px-2.5 py-1 rounded transition-colors' : 'pill-btn-inactive text-xs font-semibold px-2.5 py-1 rounded transition-colors';
+            btnH.className = layout === 'horizontal' ? 'pill-btn-active text-xs font-semibold px-2.5 py-1 rounded transition-colors' : 'pill-btn-inactive text-xs font-semibold px-2.5 py-1 rounded transition-colors';
+            renderMatrixTable(document.getElementById('select-ma').value);
+        }
+
+        // ======================== RENDER TRANG 1 ========================
+        function renderPage1() {
+            const ma = document.getElementById('select-ma').value;
+            const nam = parseInt(document.getElementById('select-nam').value, 10);
+
+            renderKPIs(ma, nam);
+            renderProfitChart(ma);
+            renderDupontSection(ma, nam);
+            renderCFOChart(ma);
+            renderLeverageChart(ma);
+            renderMatrixTable(ma);
+        }
+
+        // Hàng 1: 5 KPI Cards
+        function renderKPIs(ma, nam) {
+            const series = getSeries(ma);
+            const cur = series.find(d => d.nam === nam);
+            const prev = series.find(d => d.nam === nam - 1);
+            const avg = getIndustryAvg(nam);
+
+            const items = [
+                { key: 'roe', title: 'ROE', type: 'pct' },
+                { key: 'roa', title: 'ROA', type: 'pct' },
+                { key: 'bienLnr', title: 'Biên LN ròng', type: 'pct' },
+                { key: 'tangTruongDt', title: 'Tăng trưởng DT', type: 'pct', naNote: 'Thiếu DT 2020' },
+                { key: 'thanhToanHH', title: 'Thanh toán HH', type: 'x', warnBelow: 1.0 }
+            ];
+
+            const html = items.map(item => {
+                const val = cur[item.key];
+                const prevVal = prev ? prev[item.key] : null;
+                const avgVal = avg[item.key];
+                const isWarning = item.warnBelow !== undefined && val !== null && val < item.warnBelow;
+
+                let yoyHtml = '<span class="text-slate-400">YoY: N/A</span>';
+                if (val !== null && prevVal !== null) {
+                    const diff = val - prevVal;
+                    const up = diff >= 0;
+                    const colorClass = up ? 'text-good' : 'text-bad';
+                    const arrow = up ? '&#9650;' : '&#9660;';
+                    const diffStr = item.type === 'pct'
+                        ? `${diff >= 0 ? '+' : ''}${(diff * 100).toFixed(2)} đpt`
+                        : `${diff >= 0 ? '+' : ''}${diff.toFixed(2)}x`;
+                    yoyHtml = `<span class="${colorClass} font-semibold num">${arrow} ${diffStr}</span> <span class="text-slate-400">vs ${nam - 1}</span>`;
+                }
+
+                let avgBadge = '';
+                if (ma !== 'TB_NGANH' && avgVal !== null && val !== null) {
+                    const avgStr = item.type === 'pct' ? fmtPct(avgVal, 1) : fmtX(avgVal, 2);
+                    avgBadge = `<div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-500">TB 4 mã (${nam}):</span>
+                        <span class="font-semibold text-navy num">${avgStr}</span>
+                    </div>`;
+                } else {
+                    avgBadge = `<div class="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                        <span class="text-slate-400">${ma === 'TB_NGANH' ? 'Trung bình số học 4 mã' : (item.naNote || '')}</span>
+                    </div>`;
+                }
+
+                const valStr = val === null ? 'N/A' : (item.type === 'pct' ? fmtPct(val, 2) : fmtX(val, 2));
+                const cardBorder = isWarning ? 'border-red-300 ring-1 ring-red-100' : 'border-lineBorder';
+
+                return `
+                <div class="card p-3.5 ${cardBorder} flex flex-col justify-between transition-shadow">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wide">${item.title}</span>
+                        ${isWarning
+                            ? `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-red-50 text-bad border border-red-200 rounded">&lt; 1.0x</span>`
+                            : `<span class="text-[11px] font-medium text-slate-400 num">${nam}</span>`
+                        }
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span class="text-2xl font-bold ${isWarning ? 'text-bad' : 'text-navy'} num tracking-tight">${valStr}</span>
+                    </div>
+                    <div class="mt-1 text-[11.5px]">${val === null && item.naNote ? `<span class="text-slate-400">${item.naNote}</span>` : yoyHtml}</div>
+                    ${avgBadge}
+                </div>`;
+            }).join('');
+
+            document.getElementById('kpi-container').innerHTML = html;
+        }
+
+        // Hàng 2 (Trái): Sinh lời & Tăng trưởng doanh thu / Quy mô
+        function renderProfitChart(ma) {
+            destroyChart('profit');
+            const ctx = document.getElementById('chart-profit').getContext('2d');
+            const series = getSeries(ma);
+            const rawSeries = getRawSeries(ma);
+
+            const titleEl = document.getElementById('title-profit-chart');
+            const subEl = document.getElementById('subtitle-profit-chart');
+
+            if (profitChartMode === 'ratio') {
+                titleEl.textContent = 'Sinh lời & Tăng trưởng doanh thu';
+                subEl.textContent = 'Biên LN gộp, Biên LN ròng (cột trái) & Tăng trưởng DT (đường phải, bỏ qua 2021)';
+
+                charts.profit = new Chart(ctx, {
+                    data: {
+                        labels: YEARS,
+                        datasets: [
+                            {
+                                type: 'bar',
+                                label: 'Biên LN gộp (%)',
+                                data: series.map(d => d.bienLng * 100),
+                                backgroundColor: COLORS.navy,
+                                borderRadius: 4,
+                                barPercentage: 0.75,
+                                categoryPercentage: 0.65,
+                                yAxisID: 'y'
+                            },
+                            {
+                                type: 'bar',
+                                label: 'Biên LN ròng (%)',
+                                data: series.map(d => d.bienLnr * 100),
+                                backgroundColor: COLORS.teal,
+                                borderRadius: 4,
+                                barPercentage: 0.75,
+                                categoryPercentage: 0.65,
+                                yAxisID: 'y'
+                            },
+                            {
+                                type: 'line',
+                                label: 'Tăng trưởng DT (%)',
+                                data: series.map(d => d.tangTruongDt === null ? null : d.tangTruongDt * 100),
+                                borderColor: COLORS.amber,
+                                backgroundColor: COLORS.amber,
+                                borderWidth: 2.5,
+                                pointRadius: 4.5,
+                                pointHoverRadius: 6,
+                                tension: 0.25,
+                                spanGaps: false,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { position: 'top', align: 'end', labels: { boxWidth: 12, usePointStyle: true, font: { size: 11, weight: '500' } } },
+                            tooltip: {
+                                callbacks: {
+                                    label: ctx => ctx.raw === null ? `${ctx.dataset.label}: N/A (thiếu DT 2020)` : `${ctx.dataset.label}: ${ctx.raw.toFixed(2)}%`,
+                                    afterBody: items => {
+                                        const idx = items[0].dataIndex;
+                                        const r = rawSeries[idx];
+                                        return [``, `Quy mô (${ma === 'TB_NGANH' ? 'Tổng 4 mã' : ma}):`, `• Doanh thu: ${fmtBn(r.dt)}`, `• LNST: ${fmtBn(r.lnst)}`];
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: {
+                                position: 'left',
+                                beginAtZero: true,
+                                grid: { color: COLORS.grid },
+                                ticks: { callback: v => v + '%', font: { size: 11 } },
+                                title: { display: true, text: 'Biên lợi nhuận (%)', font: { size: 10.5, weight: '600' } }
+                            },
+                            y1: {
+                                position: 'right',
+                                grid: { drawOnChartArea: false },
+                                ticks: { callback: v => v + '%', font: { size: 11 } },
+                                title: { display: true, text: 'Tăng trưởng DT (%)', font: { size: 10.5, weight: '600' } }
+                            }
+                        }
+                    }
+                });
+            } else {
+                const isAvg = ma === 'TB_NGANH';
+                titleEl.textContent = isAvg ? 'Quy mô Tổng Ngành (4 mã)' : `Quy mô Doanh thu & LNST (${ma})`;
+                subEl.textContent = 'Đơn vị: tỷ đồng (Doanh thu thuần & Lợi nhuận sau thuế hợp nhất)';
+
+                charts.profit = new Chart(ctx, {
+                    data: {
+                        labels: YEARS,
+                        datasets: [
+                            {
+                                type: 'bar',
+                                label: 'Doanh thu thuần (tỷ đ)',
+                                data: rawSeries.map(r => r.dt),
+                                backgroundColor: COLORS.navy,
+                                borderRadius: 4,
+                                barPercentage: 0.72,
+                                categoryPercentage: 0.65,
+                                yAxisID: 'y'
+                            },
+                            {
+                                type: 'bar',
+                                label: 'Lợi nhuận gộp (tỷ đ)',
+                                data: rawSeries.map(r => r.lng),
+                                backgroundColor: COLORS.blue,
+                                borderRadius: 4,
+                                barPercentage: 0.72,
+                                categoryPercentage: 0.65,
+                                yAxisID: 'y'
+                            },
+                            {
+                                type: 'line',
+                                label: 'LNST công ty mẹ (tỷ đ)',
+                                data: rawSeries.map(r => r.lnst),
+                                borderColor: COLORS.teal,
+                                backgroundColor: COLORS.teal,
+                                borderWidth: 2.5,
+                                pointRadius: 4.5,
+                                tension: 0.25,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: { position: 'top', align: 'end', labels: { boxWidth: 12, usePointStyle: true, font: { size: 11, weight: '500' } } },
+                            tooltip: {
+                                callbacks: {
+                                    label: ctx => `${ctx.dataset.label}: ${ctx.raw.toLocaleString('vi-VN')} tỷ đ`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: {
+                                position: 'left',
+                                beginAtZero: true,
+                                grid: { color: COLORS.grid },
+                                ticks: { callback: v => (v / 1000).toFixed(0) + 'k', font: { size: 11 } },
+                                title: { display: true, text: 'DT & LNG (tỷ đ)', font: { size: 10.5, weight: '600' } }
+                            },
+                            y1: {
+                                position: 'right',
+                                beginAtZero: true,
+                                grid: { drawOnChartArea: false },
+                                ticks: { callback: v => v.toLocaleString('vi-VN'), font: { size: 11 } },
+                                title: { display: true, text: 'LNST (tỷ đ)', font: { size: 10.5, weight: '600' } }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Hàng 2 (Phải): Phân tích DuPont
+        function renderDupontSection(ma, nam) {
+            const series = getSeries(ma);
+            const cur = series.find(d => d.nam === nam);
+
+            document.getElementById('dupont-year-label').textContent = `(${nam})`;
+            const badge = document.getElementById('dupont-check-badge');
+            if (ma === 'TB_NGANH') {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 whitespace-nowrap';
+                badge.innerHTML = 'TB số học 4 mã';
+            } else {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-green-50 text-good border border-green-200 whitespace-nowrap';
+                badge.innerHTML = `&#10003; Kiểm tra DuPont: ${cur.kiemTraDupont}`;
+            }
+
+            // Formula visual box
+            document.getElementById('dupont-formula-box').innerHTML = `
+                <div class="flex-1 text-center bg-white border border-slate-200 rounded px-1.5 py-1.5">
+                    <div class="text-[10px] text-slate-500 font-medium truncate">Biên LN ròng</div>
+                    <div class="text-xs sm:text-sm font-bold text-tealBrand num mt-0.5">${fmtPct(cur.bienLnr, 1)}</div>
+                </div>
+                <span class="text-slate-400 font-bold text-xs">&times;</span>
+                <div class="flex-1 text-center bg-white border border-slate-200 rounded px-1.5 py-1.5">
+                    <div class="text-[10px] text-slate-500 font-medium truncate">Vòng quay TS</div>
+                    <div class="text-xs sm:text-sm font-bold text-blueBrand num mt-0.5">${fmtX(cur.vongQuayTs, 2)}</div>
+                </div>
+                <span class="text-slate-400 font-bold text-xs">&times;</span>
+                <div class="flex-1 text-center bg-white border border-slate-200 rounded px-1.5 py-1.5">
+                    <div class="text-[10px] text-slate-500 font-medium truncate">Đòn bẩy TC</div>
+                    <div class="text-xs sm:text-sm font-bold text-amberBrand num mt-0.5">${fmtX(cur.donBayTc, 2)}</div>
+                </div>
+                <span class="text-slate-400 font-bold text-xs">=</span>
+                <div class="flex-1 text-center bg-navy text-white rounded px-1.5 py-1.5">
+                    <div class="text-[10px] text-slate-300 font-medium truncate">ROE DuPont</div>
+                    <div class="text-xs sm:text-sm font-bold num mt-0.5">${fmtPct(cur.roeDupont, 1)}</div>
+                </div>
+            `;
+
+            // 3 Mini bar charts
+            const makeMiniChart = (id, canvasId, data, activeColor, mutedColor, unit) => {
+                destroyChart(id);
+                const ctx = document.getElementById(canvasId).getContext('2d');
+                charts[id] = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: YEARS.map(y => "'" + String(y).slice(2)),
+                        datasets: [{
+                            data,
+                            backgroundColor: YEARS.map(y => y === nam ? activeColor : mutedColor),
+                            borderRadius: 3,
+                            barPercentage: 0.72
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    title: items => `Năm 20${items[0].label.slice(1)}`,
+                                    label: ctx => unit === '%' ? `${ctx.raw.toFixed(2)}%` : `${ctx.raw.toFixed(2)}x`
+                                }
+                            }
+                        },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { font: { size: 10 } } },
+                            y: {
+                                beginAtZero: true,
+                                grid: { color: COLORS.grid },
+                                ticks: { font: { size: 9.5 }, maxTicksLimit: 4, callback: v => unit === '%' ? v + '%' : v + 'x' }
+                            }
+                        }
+                    }
+                });
+            };
+
+            makeMiniChart('dp_npm', 'chart-dupont-npm', series.map(d => d.bienLnr * 100), COLORS.teal, 'rgba(13, 148, 136, 0.25)', '%');
+            makeMiniChart('dp_ato', 'chart-dupont-ato', series.map(d => d.vongQuayTs), COLORS.blue, 'rgba(59, 130, 246, 0.25)', 'x');
+            makeMiniChart('dp_em', 'chart-dupont-em', series.map(d => d.donBayTc), COLORS.amber, 'rgba(217, 119, 6, 0.25)', 'x');
+        }
+
+        // Hàng 3 (Trái): Chất lượng lợi nhuận (CFO / LNST)
+        function renderCFOChart(ma) {
+            destroyChart('cfo');
+            const ctx = document.getElementById('chart-cfo').getContext('2d');
+            const series = getSeries(ma);
+            const rawSeries = getRawSeries(ma);
+
+            const noteEl = document.getElementById('msn-cfo-note');
+            if (ma === 'MSN') noteEl.classList.remove('hidden');
+            else noteEl.classList.add('hidden');
+
+            const barColors = series.map(d => {
+                if (d.cfoLnst >= 1.0) return COLORS.good;
+                if (d.cfoLnst >= 0) return COLORS.amber;
+                return COLORS.bad;
+            });
+
+            charts.cfo = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: YEARS,
+                    datasets: [{
+                        label: 'CFO / LNST (x)',
+                        data: series.map(d => d.cfoLnst),
+                        backgroundColor: barColors,
+                        borderRadius: 4,
+                        barPercentage: 0.55
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        refLineHorizontal: { value: 1.0, color: '#0F2B46', label: 'Chuẩn 1.0x' },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `CFO / LNST: ${ctx.raw.toFixed(2)}x`,
+                                afterBody: items => {
+                                    const r = rawSeries[items[0].dataIndex];
+                                    return [`• CFO: ${fmtBn(r.cfo)}`, `• LNST: ${fmtBn(r.lnst)}`];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            grid: { color: COLORS.grid },
+                            ticks: { callback: v => v.toFixed(1) + 'x', font: { size: 11 } }
+                        }
+                    }
+                },
+                plugins: [refLineHorizontalPlugin]
+            });
+        }
+
+        // Hàng 3 (Phải): Đòn bẩy & Thanh khoản
+        function renderLeverageChart(ma) {
+            destroyChart('leverage');
+            const ctx = document.getElementById('chart-leverage').getContext('2d');
+            const series = getSeries(ma);
+
+            charts.leverage = new Chart(ctx, {
+                data: {
+                    labels: YEARS,
+                    datasets: [
+                        {
+                            type: 'bar',
+                            label: 'Nợ / Vốn CSH (x)',
+                            data: series.map(d => d.noVcsh),
+                            backgroundColor: COLORS.navy,
+                            borderRadius: 4,
+                            barPercentage: 0.72,
+                            categoryPercentage: 0.62,
+                            yAxisID: 'y'
+                        },
+                        {
+                            type: 'bar',
+                            label: 'Đòn bẩy TC (x)',
+                            data: series.map(d => d.donBayTc),
+                            backgroundColor: COLORS.slate,
+                            borderRadius: 4,
+                            barPercentage: 0.72,
+                            categoryPercentage: 0.62,
+                            yAxisID: 'y'
+                        },
+                        {
+                            type: 'line',
+                            label: 'TT hiện hành (x)',
+                            data: series.map(d => d.thanhToanHH),
+                            borderColor: COLORS.teal,
+                            backgroundColor: COLORS.teal,
+                            borderWidth: 2.5,
+                            pointRadius: 4.5,
+                            tension: 0.25,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', align: 'end', labels: { boxWidth: 12, usePointStyle: true, font: { size: 11, weight: '500' } } },
+                        refLineHorizontal: { value: 1.0, scaleId: 'y1', color: COLORS.bad, label: 'TT chuẩn 1.0x' },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `${ctx.dataset.label}: ${ctx.raw.toFixed(2)}x`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            position: 'left',
+                            beginAtZero: true,
+                            grid: { color: COLORS.grid },
+                            ticks: { callback: v => v.toFixed(1) + 'x', font: { size: 11 } },
+                            title: { display: true, text: 'Đòn bẩy (x)', font: { size: 10.5, weight: '600' } }
+                        },
+                        y1: {
+                            position: 'right',
+                            beginAtZero: true,
+                            grid: { drawOnChartArea: false },
+                            ticks: { callback: v => v.toFixed(1) + 'x', font: { size: 11 } },
+                            title: { display: true, text: 'TT hiện hành (x)', font: { size: 10.5, weight: '600' } }
+                        }
+                    }
+                },
+                plugins: [refLineHorizontalPlugin]
+            });
+        }
+
+        // Hàng 4: Bảng Matrix
+        function renderMatrixTable(ma) {
+            document.getElementById('matrix-entity-label').textContent = ma === 'TB_NGANH' ? 'TB Ngành (4 mã)' : ma;
+            const series = getSeries(ma);
+            const rowsConfig = [
+                { key: 'bienLng', label: 'Biên LN gộp (%)' },
+                { key: 'bienLnr', label: 'Biên LN ròng (%)' },
+                { key: 'roa', label: 'ROA (%)' },
+                { key: 'roe', label: 'ROE (%)' },
+                { key: 'tangTruongDt', label: 'Tăng trưởng doanh thu (%)', warnNeg: true },
+                { key: 'vongQuayTs', label: 'Vòng quay tài sản (x)' },
+                { key: 'donBayTc', label: 'Đòn bẩy tài chính (x)' },
+                { key: 'noVcsh', label: 'Nợ / Vốn CSH (x)' },
+                { key: 'thanhToanHH', label: 'Hệ số thanh toán HH (x)', warnBelowOne: true },
+                { key: 'cfoLnst', label: 'Dòng tiền HĐKD / LNST (x)', warnBelowOne: true },
+                { key: 'roeDupont', label: 'ROE theo DuPont (%)' },
+                { key: 'kiemTraDupont', label: 'Kiểm tra DuPont', isCheck: true }
+            ];
+
+            const getCellStyle = (cfg, val) => {
+                if (val === null || val === undefined) return 'text-slate-400';
+                if (cfg.warnBelowOne && val < 0) return 'bg-red-50 text-bad font-semibold';
+                if (cfg.warnBelowOne && val < 1.0) return 'bg-amber-50 text-amber-800 font-semibold';
+                if (cfg.warnNeg && val < 0) return 'bg-red-50 text-bad font-medium';
+                return 'text-navy';
+            };
+
+            let html = '';
+            if (matrixLayout === 'vertical') {
+                html = `<table class="w-full text-xs border-collapse min-w-[640px]">
+                    <thead>
+                        <tr class="bg-slate-50 border-y border-slate-200 text-slate-600">
+                            <th class="text-left py-2.5 px-3 font-semibold w-[260px]">Chỉ số tài chính</th>
+                            ${YEARS.map(y => `<th class="text-right py-2.5 px-3 font-semibold num">${y}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        ${rowsConfig.map(cfg => `
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="py-2 px-3 font-medium text-slate-700">${cfg.label}</td>
+                                ${series.map(d => {
+                                    const val = d[cfg.key];
+                                    if (cfg.isCheck) {
+                                        return `<td class="py-2 px-3 text-right">
+                                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-bold ${val === 'OK' ? 'bg-green-50 text-good border border-green-200' : 'bg-slate-100 text-slate-500'}">${val}</span>
+                                        </td>`;
+                                    }
+                                    return `<td class="py-2 px-3 text-right num ${getCellStyle(cfg, val)}">${fmtMetric(cfg.key, val)}</td>`;
+                                }).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>`;
+            } else {
+                html = `<table class="w-full text-xs border-collapse min-w-[1050px]">
+                    <thead>
+                        <tr class="bg-slate-50 border-y border-slate-200 text-slate-600">
+                            <th class="text-left py-2.5 px-2.5 font-semibold sticky left-0 bg-slate-50 z-10">Năm</th>
+                            ${rowsConfig.map(cfg => `<th class="text-right py-2.5 px-2 font-semibold whitespace-nowrap">${cfg.label.replace(/\s*\(.*?\)/, '')}</th>`).join('')}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        ${series.map(d => `
+                            <tr class="hover:bg-slate-50/70 transition-colors">
+                                <td class="py-2 px-2.5 font-bold text-navy num sticky left-0 bg-white z-10">${d.nam}</td>
+                                ${rowsConfig.map(cfg => {
+                                    const val = d[cfg.key];
+                                    if (cfg.isCheck) {
+                                        return `<td class="py-2 px-2 text-right"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${val === 'OK' ? 'bg-green-50 text-good border border-green-200' : 'bg-slate-100 text-slate-500'}">${val}</span></td>`;
+                                    }
+                                    return `<td class="py-2 px-2 text-right num whitespace-nowrap ${getCellStyle(cfg, val)}">${fmtMetric(cfg.key, val)}</td>`;
+                                }).join('')}
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>`;
+            }
+
+            document.getElementById('matrix-table-wrapper').innerHTML = html;
+        }
+
+        // ======================== RENDER TRANG 2 ========================
+        function renderPage2() {
+            const yearMode = document.getElementById('select-peer-year').value;
+            const yearLabel = yearMode === 'AVG' ? 'TB 2021–2025' : yearMode;
+            document.getElementById('bubble-year-label').textContent = yearLabel;
+            document.getElementById('rank-year-label').textContent = yearLabel;
+            document.getElementById('heatmap-year-label').textContent = yearLabel;
+
+            renderPeerBubbleChart(yearMode);
+            renderPeerRankChart();
+            renderPeerTrendChart();
+            renderHeatmapTable(yearMode);
+        }
+
+        // Trang 2 (Trái): DuPont Bubble Chart
+        function renderPeerBubbleChart(yearMode) {
+            destroyChart('peer_bubble');
+            const ctx = document.getElementById('chart-peer-bubble').getContext('2d');
+            const rows = getPeerRows(yearMode);
+
+            const datasets = rows.map(r => {
+                const radius = Math.max(8, Math.min(34, Math.sqrt(Math.max(0.01, r.roe)) * 52));
+                return {
+                    label: r.ma,
+                    data: [{
+                        x: r.vongQuayTs,
+                        y: r.bienLnr * 100,
+                        r: radius,
+                        rawRow: r
+                    }],
+                    backgroundColor: COLORS.tickers[r.ma] + 'CC',
+                    borderColor: COLORS.tickers[r.ma],
+                    borderWidth: 2,
+                    hoverBorderWidth: 3
+                };
+            });
+
+            charts.peer_bubble = new Chart(ctx, {
+                type: 'bubble',
+                data: { datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: items => `Doanh nghiệp: ${items[0].dataset.label}`,
+                                label: ctx => {
+                                    const d = ctx.raw.rawRow;
+                                    return [
+                                        `Biên LN ròng: ${fmtPct(d.bienLnr)}`,
+                                        `Vòng quay TS: ${fmtX(d.vongQuayTs)}`,
+                                        `Đòn bẩy TC: ${fmtX(d.donBayTc)}`,
+                                        `ROE: ${fmtPct(d.roe)}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Vòng quay tài sản (x)', font: { size: 11, weight: '600' } },
+                            grid: { color: COLORS.grid },
+                            suggestedMin: 0.4,
+                            suggestedMax: 1.35,
+                            ticks: { callback: v => v.toFixed(1) + 'x', font: { size: 11 } }
+                        },
+                        y: {
+                            title: { display: true, text: 'Biên LN ròng (%)', font: { size: 11, weight: '600' } },
+                            grid: { color: COLORS.grid },
+                            suggestedMin: 0,
+                            suggestedMax: 24,
+                            ticks: { callback: v => v + '%', font: { size: 11 } }
+                        }
+                    }
+                },
+                plugins: [bubbleLabelPlugin]
+            });
+        }
+
+        // Trang 2 (Phải): Biểu đồ thanh ngang xếp hạng
+        function renderPeerRankChart() {
+            destroyChart('peer_rank');
+            const ctx = document.getElementById('chart-peer-rank').getContext('2d');
+            const yearMode = document.getElementById('select-peer-year').value;
+            const metric = document.getElementById('select-rank-metric').value;
+            const meta = METRIC_META[metric];
+
+            const rows = getPeerRows(yearMode)
+                .filter(r => r[metric] !== null && r[metric] !== undefined)
+                .sort((a, b) => b[metric] - a[metric]);
+
+            const avgVal = rows.length ? rows.reduce((s, r) => s + r[metric], 0) / rows.length : null;
+            const scaleFactor = meta.type === 'pct' ? 100 : 1;
+
+            charts.peer_rank = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: rows.map(r => r.ma),
+                    datasets: [{
+                        label: meta.label,
+                        data: rows.map(r => r[metric] * scaleFactor),
+                        backgroundColor: rows.map(r => COLORS.tickers[r.ma]),
+                        borderRadius: 4,
+                        barPercentage: 0.58
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    layout: { padding: { top: 18 } },
+                    plugins: {
+                        legend: { display: false },
+                        refLineVertical: avgVal !== null ? {
+                            value: avgVal * scaleFactor,
+                            color: '#0F2B46',
+                            label: `TB: ${meta.type === 'pct' ? (avgVal * 100).toFixed(1) + '%' : avgVal.toFixed(2) + 'x'}`
+                        } : {},
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => `${meta.label}: ${meta.type === 'pct' ? ctx.raw.toFixed(2) + '%' : ctx.raw.toFixed(2) + 'x'}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: COLORS.grid },
+                            ticks: { callback: v => meta.type === 'pct' ? v.toFixed(0) + '%' : v.toFixed(1) + 'x', font: { size: 11 } }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { size: 12, weight: '700' }, color: '#0F2B46' }
+                        }
+                    }
+                },
+                plugins: [refLineVerticalPlugin]
+            });
+        }
+
+        // Trang 2 (Hàng 2): Xu hướng đối chiếu 4 doanh nghiệp
+        function renderPeerTrendChart() {
+            destroyChart('peer_trend');
+            const ctx = document.getElementById('chart-peer-trend').getContext('2d');
+            const metric = document.getElementById('select-trend-metric').value;
+            const meta = METRIC_META[metric];
+            const scaleFactor = meta.type === 'pct' ? 100 : 1;
+
+            const datasets = TICKERS.map(ma => {
+                const s = getSeries(ma);
+                return {
+                    label: ma,
+                    data: s.map(d => d[metric] === null ? null : d[metric] * scaleFactor),
+                    borderColor: COLORS.tickers[ma],
+                    backgroundColor: COLORS.tickers[ma],
+                    borderWidth: 2.5,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    tension: 0.25,
+                    spanGaps: false
+                };
+            });
+
+            charts.peer_trend = new Chart(ctx, {
+                type: 'line',
+                data: { labels: YEARS, datasets },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', align: 'end', labels: { boxWidth: 12, usePointStyle: true, font: { size: 12, weight: '600' } } },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => ctx.raw === null ? `${ctx.dataset.label}: N/A` : `${ctx.dataset.label}: ${meta.type === 'pct' ? ctx.raw.toFixed(2) + '%' : ctx.raw.toFixed(2) + 'x'}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            grid: { color: COLORS.grid },
+                            ticks: { callback: v => meta.type === 'pct' ? v.toFixed(0) + '%' : v.toFixed(1) + 'x', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Trang 2 (Hàng 3): Bảng Heatmap So sánh Ngành
+        function renderHeatmapTable(yearMode) {
+            const rows = getPeerRows(yearMode);
+            const metrics = ['roe', 'roa', 'bienLng', 'bienLnr', 'tangTruongDt', 'vongQuayTs', 'donBayTc', 'noVcsh', 'thanhToanHH', 'cfoLnst'];
+
+            // Tính min/max cho từng cột để tô màu heatmap
+            const bounds = {};
+            metrics.forEach(m => {
+                const vals = rows.map(r => r[m]).filter(v => v !== null && v !== undefined);
+                bounds[m] = vals.length ? { min: Math.min(...vals), max: Math.max(...vals) } : { min: 0, max: 0 };
+            });
+
+            const getHeatBg = (metric, val) => {
+                if (val === null || val === undefined) return '';
+                const { min, max } = bounds[metric];
+                if (max === min) return '';
+                let ratio = (val - min) / (max - min); // 0 -> thấp nhất, 1 -> cao nhất
+                if (METRIC_META[metric].invert) ratio = 1 - ratio; // Đảo ngược cho nợ/đòn bẩy
+                if (ratio >= 0.5) {
+                    const alpha = ((ratio - 0.5) * 2 * 0.24).toFixed(2);
+                    return `background-color: rgba(22, 163, 74, ${alpha});`;
+                } else {
+                    const alpha = ((0.5 - ratio) * 2 * 0.22).toFixed(2);
+                    return `background-color: rgba(220, 38, 38, ${alpha});`;
+                }
+            };
+
+            const html = `<table class="w-full text-xs border-collapse min-w-[950px]">
+                <thead>
+                    <tr class="bg-slate-50 border-y border-slate-200 text-slate-600">
+                        <th class="text-left py-2.5 px-3 font-semibold sticky left-0 bg-slate-50 z-10 w-[100px]">Mã CP</th>
+                        ${metrics.map(m => `<th class="text-right py-2.5 px-2.5 font-semibold whitespace-nowrap">${METRIC_META[m].label}</th>`).join('')}
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    ${rows.map(r => `
+                        <tr class="hover:opacity-95 transition-opacity">
+                            <td class="py-2.5 px-3 font-bold sticky left-0 bg-white z-10 border-r border-slate-100">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${COLORS.tickers[r.ma]}"></span>
+                                    <span class="text-navy">${r.ma}</span>
+                                </span>
+                            </td>
+                            ${metrics.map(m => `
+                                <td class="py-2.5 px-2.5 text-right num font-medium text-navy whitespace-nowrap" style="${getHeatBg(m, r[m])}">
+                                    ${fmtMetric(m, r[m])}
+                                </td>
+                            `).join('')}
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>`;
+
+            document.getElementById('heatmap-table-wrapper').innerHTML = html;
+        }
+
+        // Khởi chạy dashboard khi tải trang xong
+        window.addEventListener('DOMContentLoaded', () => {
+            renderPage1();
+        });
+    </script>
+</body>
+</html>
